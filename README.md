@@ -10,7 +10,7 @@ From the repository root:
 
 ```powershell
 Copy-Item server/.env.example server/.env
-npm install
+npm ci
 npm run build
 npm start --workspace server
 ```
