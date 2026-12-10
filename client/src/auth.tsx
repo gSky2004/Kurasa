@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link, Route, Routes, useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { useTranslation } from "react-i18next";
 import { SellerCatalogue } from "./seller";
 
 const identity = z.object({
@@ -100,19 +101,22 @@ function Account() {
 }
 
 export function AccountRoutes() {
+  const { t } = useTranslation();
   return (
     <>
       <nav aria-label="Account" className="my-6 flex flex-wrap gap-4 underline">
-        <Link to="/">Home</Link>
-        <Link to="/register">Create account</Link>
-        <Link to="/login">Sign in</Link>
-        <Link to="/account">Account</Link>
+        <Link to="/">{t("home")}</Link>
+        <Link to="/catalogue">{t("catalogue")}</Link>
+        <Link to="/register">{t("register")}</Link>
+        <Link to="/login">{t("signIn")}</Link>
+        <Link to="/account">{t("account")}</Link>
       </nav>
       <Routes>
         <Route path="/register" element={<AccountForm key="register" create />} />
         <Route path="/login" element={<AccountForm key="login" create={false} />} />
         <Route path="/account" element={<Account />} />
         <Route path="/seller" element={<SellerCatalogue />} />
+        <Route path="*" element={null} />
       </Routes>
     </>
   );

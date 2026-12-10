@@ -38,3 +38,7 @@ Catalogue and seller management implemented on phase-3-book-management. Awaiting
 - Storage behavior is verified using test doubles. Complete a live upload and signed-preview smoke test using separate development buckets. Setup is documented in STORAGE.md.
 
 Phase 4 is the public storefront. Verified account recovery also remains open from Phase 2.
+
+## Phase 4 — Public storefront
+
+Implementation is on phase-4-public-storefront. CI verification is pending. Live Supabase remains UNTESTED pending development configuration.

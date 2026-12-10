@@ -8,7 +8,7 @@ export interface BookStorage {
   preview(key: string, download: boolean): Promise<string>;
 }
 
-export function createBookStorage(url: string, secret: string, full: string, assets: string): BookStorage {
+export function createBookStorage(url: string, secret: string, full: string, assets: string): BookStorage & { readAsset(key: string): Promise<Uint8Array> } {
   const client = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
   const name = (bucket: Bucket) => bucket === "full" ? full : assets;
   const storage = (bucket: Bucket) => client.storage.from(name(bucket));
@@ -27,6 +27,12 @@ export function createBookStorage(url: string, secret: string, full: string, ass
     async remove(bucket, key) {
       const { error } = await storage(bucket).remove([key]);
       if (error) throw new Error("Storage cleanup failed");
+    },
+    async readAsset(key) {
+      await requirePrivate("assets");
+      const { data, error } = await storage("assets").download(key);
+      if (error || !data) throw new BookError(503, "ASSET_UNAVAILABLE", "Book asset is unavailable.");
+      return new Uint8Array(await data.arrayBuffer());
     },
     async preview(key, download) {
       await requirePrivate("assets");

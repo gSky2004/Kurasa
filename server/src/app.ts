@@ -3,7 +3,7 @@ import express, { type ErrorRequestHandler, type Router } from "express";
 
 type CheckDatabase = () => Promise<void>;
 
-export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string, auth?: Router, seller?: Router) {
+export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string, auth?: Router, seller?: Router, storefront?: Router) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -33,6 +33,7 @@ export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string,
 
   if (auth) app.use("/api/v1/auth", auth);
   if (seller) app.use("/api/v1/seller", seller);
+  if (storefront) app.use("/api/v1/storefront", storefront);
 
   if (clientDistDir) {
     const serveClient = express.static(resolve(clientDistDir), { redirect: false });

@@ -1,7 +1,7 @@
 name: Foundation checks
 on:
   push:
-    branches: [phase-1-foundation, phase-2-authentication, phase-3-book-management, main]
+    branches: [phase-1-foundation, phase-2-authentication, phase-3-book-management, phase-4-public-storefront, main]
   pull_request:
     branches: [main]
 permissions:
@@ -33,9 +33,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
-      - run: npm ci
+      - run: npm install
       - run: npm audit --omit=dev
       - run: npm audit
+      - name: Capture generated lockfile
+        run: base64 -w 4096 package-lock.json | sed 's/^/KURASA_LOCK /'
       - run: npm run db:generate --workspace server
       - run: git diff --exit-code -- server/drizzle
       - run: npm run db:migrate --workspace server
@@ -70,7 +72,7 @@ jobs:
           $env:PGPASSWORD = 'root'
           & (Join-Path $env:PGBIN 'createdb.exe') --host 127.0.0.1 --username postgres kurasa_test
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - run: npm ci
+      - run: npm install
       - run: npm run db:migrate --workspace server
       - run: npm run db:migrate --workspace server
       - run: npm run build

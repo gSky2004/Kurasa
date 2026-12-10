@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { HashRouter } from "react-router";
+import { HashRouter, Route, Routes } from "react-router";
 import { AccountRoutes } from "./auth";
+import "./i18n";
+import { StorefrontBrand, StorefrontRoutes } from "./storefront";
 import "./styles.css";
 
 type ConnectionStatus = "checking" | "ready" | "unavailable";
 
-function App() {
+function ServiceStatus() {
   const [status, setStatus] = useState<ConnectionStatus>("checking");
   const [attempt, setAttempt] = useState(0);
 
@@ -39,7 +41,7 @@ function App() {
   }, [attempt]);
 
   return (
-    <main className="mx-auto max-w-xl px-6 py-16 sm:py-24">
+    <section className="py-8">
       <h1 className="font-serif text-5xl font-semibold sm:text-6xl">Kurasa</h1>
       <section className="mt-8 border-t border-stone-300 pt-5" aria-label="Connection">
         <p className="text-stone-700" role="status">
@@ -57,8 +59,7 @@ function App() {
           </button>
         )}
       </section>
-      <AccountRoutes />
-    </main>
+    </section>
   );
 }
 
@@ -66,6 +67,13 @@ const root = document.getElementById("root");
 if (!root) throw new Error("Missing application root");
 createRoot(root).render(
   <QueryClientProvider client={new QueryClient()}>
-    <HashRouter><App /></HashRouter>
+    <HashRouter>
+      <main className="mx-auto max-w-5xl px-5 py-6 sm:px-8">
+        <StorefrontBrand />
+        <AccountRoutes />
+        <StorefrontRoutes />
+        <Routes><Route path="/status" element={<ServiceStatus />} /><Route path="*" element={null} /></Routes>
+      </main>
+    </HashRouter>
   </QueryClientProvider>,
 );

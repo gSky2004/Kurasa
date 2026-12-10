@@ -3,6 +3,7 @@ import { createBookRouter } from "./books/routes.js";
 import { createBookStorage } from "./books/storage.js";
 import { createAuthRouter } from "./auth/routes.js";
 import { createAuthService } from "./auth/service.js";
+import { createStorefrontRouter } from "./storefront/routes.js";
 import { createApp } from "./app.js";
 import { readConfig } from "./config.js";
 import { createDatabase } from "./db/index.js";
@@ -19,7 +20,14 @@ const storage = config.SUPABASE_URL && config.SUPABASE_STORAGE_SECRET
   ? createBookStorage(config.SUPABASE_URL, config.SUPABASE_STORAGE_SECRET, config.SUPABASE_FULL_BUCKET, config.SUPABASE_ASSETS_BUCKET)
   : undefined;
 const seller = database && service ? createBookRouter(database.db, service, policy, storage) : undefined;
-const server = createApp(database?.check, config.CLIENT_DIST_DIR, auth, seller).listen(config.PORT, config.HOST, () => {
+const storefront = database ? createStorefrontRouter(database.db, {
+  name: config.STORE_NAME,
+  authorName: config.STORE_AUTHOR_NAME,
+  authorBioEn: config.STORE_AUTHOR_BIO_EN,
+  authorBioSw: config.STORE_AUTHOR_BIO_SW,
+  whatsapp: config.STORE_WHATSAPP,
+}, storage) : undefined;
+const server = createApp(database?.check, config.CLIENT_DIST_DIR, auth, seller, storefront).listen(config.PORT, config.HOST, () => {
   console.info(JSON.stringify({ event: "server_started", port: config.PORT }));
 });
 
