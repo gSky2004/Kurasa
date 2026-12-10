@@ -46,14 +46,15 @@ export function SellerCatalogue() {
 
   function saveBook(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     void run(async () => {
       await api(editing ? `/books/${editing.id}` : "/books", json(editing ? "PUT" : "POST", {
         title: data.get("title"), description: data.get("description"), priceTzs: data.get("price"),
         categoryIds: data.getAll("categories"),
       }));
       setEditing(undefined);
-      event.target instanceof HTMLFormElement && event.target.reset();
+      form.reset();
     }, editing ? "Book saved." : "Book created.");
   }
 

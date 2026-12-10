@@ -34,6 +34,8 @@ function AccountForm({ create }: { create: boolean }) {
         navigate("/login");
       } else {
         const user = await request("login", { phone, password });
+        await cache.cancelQueries({ queryKey: ["seller"] });
+        cache.removeQueries({ queryKey: ["seller"] });
         cache.setQueryData(["account"], user);
         navigate("/account");
       }

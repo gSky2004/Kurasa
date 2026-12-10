@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName } from "pdf-lib";
 
 export const maxCoverBytes = 1024 * 1024;
 export const maxPdfBytes = 6 * 1024 * 1024;
@@ -33,7 +33,13 @@ export async function preparePdf(bytes: Buffer, samplePages: number) {
   }
   if (!samplePages) return { pageCount, sample: undefined };
   const preview = await PDFDocument.create();
-  const pages = await preview.copyPages(document, Array.from({ length: samplePages }, (_, index) => index));
+  const indices = Array.from({ length: samplePages }, (_, index) => index);
+  for (const index of indices) {
+    const page = document.getPage(index);
+    page.node.delete(PDFName.of("Annots"));
+    page.node.delete(PDFName.of("AA"));
+  }
+  const pages = await preview.copyPages(document, indices);
   for (const page of pages) preview.addPage(page);
   return { pageCount, sample: await preview.save() };
 }

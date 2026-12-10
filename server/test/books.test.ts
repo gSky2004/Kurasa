@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName } from "pdf-lib";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
@@ -59,7 +59,9 @@ describe.skipIf(!process.env.DATABASE_URL)("seller catalogue integration", () =>
     await seller.put(book + "/cover").set("Origin", origin).set("Content-Type", "image/jpeg").send(Buffer.from([255, 216, 255, 255, 217])).expect(204);
     await seller.post(book + "/versions").set("Origin", origin).set("Content-Type", "text/plain").send("not a PDF").expect(415);
     const pdf = await PDFDocument.create();
-    pdf.addPage(); pdf.addPage();
+    const firstPage = pdf.addPage();
+    firstPage.node.set(PDFName.of("Annots"), pdf.context.obj([]));
+    pdf.addPage();
     const bytes = Buffer.from(await pdf.save());
     await seller.post(book + "/versions?samplePages=2").set("Origin", origin).set("Content-Type", "application/pdf").send(bytes).expect(422);
     const upload = () => seller.post(book + "/versions?samplePages=1").set("Origin", origin).set("Content-Type", "application/pdf").send(bytes);
@@ -68,7 +70,9 @@ describe.skipIf(!process.env.DATABASE_URL)("seller catalogue integration", () =>
     expect(editions[0].body.data.pdfKey).toBeUndefined();
     const sample = [...objects.entries()].find(([key]) => key.startsWith("assets/samples/"));
     expect(sample).toBeDefined();
-    expect((await PDFDocument.load(sample![1])).getPageCount()).toBe(1);
+    const preview = await PDFDocument.load(sample![1]);
+    expect(preview.getPageCount()).toBe(1);
+    expect(preview.getPage(0).node.has(PDFName.of("Annots"))).toBe(false);
     expect([...objects.keys()].filter((key) => key.startsWith("full/books/"))).toHaveLength(2);
     const samplePath = book + "/versions/" + editions[0].body.data.id + "/sample";
     await request(app).get(samplePath).expect(401);

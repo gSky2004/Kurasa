@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { BookError } from "./files.js";
 
 export type Bucket = "full" | "assets";
 export interface BookStorage {
@@ -9,9 +10,17 @@ export interface BookStorage {
 
 export function createBookStorage(url: string, secret: string, full: string, assets: string): BookStorage {
   const client = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
-  const storage = (bucket: Bucket) => client.storage.from(bucket === "full" ? full : assets);
+  const name = (bucket: Bucket) => bucket === "full" ? full : assets;
+  const storage = (bucket: Bucket) => client.storage.from(name(bucket));
+  async function requirePrivate(bucket: Bucket) {
+    const { data, error } = await client.storage.getBucket(name(bucket));
+    if (error || data?.public !== false) {
+      throw new BookError(503, "STORAGE_UNAVAILABLE", "Configure the book storage bucket as private.");
+    }
+  }
   return {
     async put(bucket, key, bytes, contentType) {
+      await requirePrivate(bucket);
       const { error } = await storage(bucket).upload(key, bytes, { contentType, upsert: false });
       if (error) throw new Error("Storage upload failed");
     },
@@ -20,6 +29,7 @@ export function createBookStorage(url: string, secret: string, full: string, ass
       if (error) throw new Error("Storage cleanup failed");
     },
     async preview(key, download) {
+      await requirePrivate("assets");
       const { data, error } = await storage("assets").createSignedUrl(key, 60, { download });
       if (error || !data) throw new Error("Storage preview failed");
       return data.signedUrl;

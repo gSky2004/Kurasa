@@ -13,3 +13,5 @@ The first generated SQL migration is [0000_many_stranger.sql](../server/drizzle/
 ## Catalogue design
 
 A book has many immutable PDF editions and can belong to many categories through book_categories. The join table's composite primary key prevents duplicate assignments. An edition number must be unique per book. A book row lock serializes edition numbering and publishing decisions. Book prices are nonnegative BIGINT amounts in TZS and are serialized as decimal strings. The database stores object keys and file metadata. Supabase stores PDF bytes and cover bytes.
+
+The [catalogue migration](../server/drizzle/0001_round_leo.sql) was generated against the committed identity migration.

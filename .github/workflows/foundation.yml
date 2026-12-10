@@ -33,13 +33,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
-      - run: npm install
+      - run: npm ci
       - run: npm audit --omit=dev
       - run: npm audit
       - run: npm run db:generate --workspace server
-      - name: Capture generated schema and lockfile
-        run: |
-          node --input-type=commonjs -e 'const fs=require("node:fs"); const paths=["package-lock.json",...fs.readdirSync("server/drizzle",{recursive:true}).map(p=>"server/drizzle/"+p).filter(p=>fs.statSync(p).isFile())]; process.stdout.write(Buffer.from(JSON.stringify(Object.fromEntries(paths.map(p=>[p,fs.readFileSync(p,"utf8")])))).toString("base64"))' | fold -w 4096 | sed 's/^/KURASA_GENERATED /'
+      - run: git diff --exit-code -- server/drizzle
       - run: npm run db:migrate --workspace server
       - run: npm run db:migrate --workspace server
       - run: npm run build
@@ -72,8 +70,7 @@ jobs:
           $env:PGPASSWORD = 'root'
           & (Join-Path $env:PGBIN 'createdb.exe') --host 127.0.0.1 --username postgres kurasa_test
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - run: npm install
-      - run: npm run db:generate --workspace server
+      - run: npm ci
       - run: npm run db:migrate --workspace server
       - run: npm run db:migrate --workspace server
       - run: npm run build

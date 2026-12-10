@@ -8,6 +8,13 @@
       "when": 1796913149759,
       "tag": "0000_many_stranger",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796913975297,
+      "tag": "0001_round_leo",
+      "breakpoints": true
     }
   ]
 }
