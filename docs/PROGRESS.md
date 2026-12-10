@@ -30,4 +30,11 @@ Phase 3 is book management and storage. Recovery remains open for a verified del
 
 ## Phase 3 — Book management and storage
 
-Implementation is in review on phase-3-book-management. Migration and tests are pending. Live Supabase storage requires development credentials.
+Catalogue and seller management implemented on phase-3-book-management. Awaiting review. Live Supabase integration is UNTESTED pending a configured development project.
+
+- SERVER accounts can create and edit categories and books, upload JPEG covers and immutable PDF editions, configure samples, and publish, unpublish, or archive.
+- PostgreSQL keeps metadata, integer TZS prices and randomized object keys. The storage adapter separates full PDFs from cover and sample files and requires private buckets. Only cover and sample preview links are issued to authenticated sellers.
+- [CI verification](https://github.com/gSky2004/Kurasa/actions/runs/48572235442) on Linux and Windows installed the committed lockfile, applied migrations twice, built both packages, and passed 9 Vitest/Supertest checks and 8 Chromium tests per OS. The Linux dependency audit reported zero vulnerabilities.
+- Storage behavior is verified using test doubles. Complete a live upload and signed-preview smoke test using separate development buckets. Setup is documented in STORAGE.md.
+
+Phase 4 is the public storefront. Verified account recovery also remains open from Phase 2.
