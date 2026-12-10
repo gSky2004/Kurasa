@@ -41,4 +41,10 @@ Phase 4 is the public storefront. Verified account recovery also remains open fr
 
 ## Phase 4 — Public storefront
 
-Implementation is on phase-4-public-storefront. CI verification is pending. Live Supabase remains UNTESTED pending development configuration.
+Implemented on phase-4-public-storefront and awaiting review. The landing page, catalogue search and category filters, book details, author information, WhatsApp links and free PDF.js sample reader use the public storefront API. The interface supports English and Swahili. Author-entered content remains in its original language.
+
+Only published books are visible. The backend proxies covers and latest-edition samples from the private assets bucket without exposing storage keys or full PDFs. No new database migration was required.
+
+[Linux and Windows CI](https://github.com/gSky2004/Kurasa/actions/runs/48576969527) passed both builds, 10 Vitest/Supertest checks and 10 Chromium tests per OS, including the storefront at mobile width in both Vite and Express hosting modes. The Linux audit reported zero vulnerabilities.
+
+Live Supabase media, physical Android devices, publisher metadata, and approved legal policy text remain pending. The storefront exposes no payment action until the checkout phase. Phase 5 is orders and AzamPay integration. Verified account recovery remains open.
