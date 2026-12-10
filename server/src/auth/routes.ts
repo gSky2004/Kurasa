@@ -37,23 +37,6 @@ export function createAuthRouter(service: Service, policy: Policy) {
   });
   const parseJson = express.json({ limit: "8kb" });
 
-  function requireRole(role?: Identity["role"]): RequestHandler {
-    return async (request, response, next) => {
-      const token = readToken(request, cookieName);
-      const user = token ? await service.authenticate(token) : undefined;
-      if (!user) {
-        failure(response, 401, "AUTH_REQUIRED", "Sign in to continue");
-        return;
-      }
-      if (role && user.role !== role) {
-        failure(response, 403, "FORBIDDEN", "Access denied");
-        return;
-      }
-      response.locals.user = user;
-      next();
-    };
-  }
-
   router.post("/register", protectMutation, limit, parseJson, async (request, response) => {
     const input = registerInput.safeParse(request.body);
     if (!input.success) {
@@ -88,7 +71,25 @@ export function createAuthRouter(service: Service, policy: Policy) {
     response.status(204).end();
   });
 
-  router.get("/me", requireRole(), (_request, response) => response.json({ data: response.locals.user }));
-  router.get("/server", requireRole("SERVER"), (_request, response) => response.json({ data: response.locals.user }));
+  router.get("/me", requireRole(service, policy), (_request, response) => response.json({ data: response.locals.user }));
+  router.get("/server", requireRole(service, policy, "SERVER"), (_request, response) => response.json({ data: response.locals.user }));
   return router;
 }
+
+export function requireRole(service: Service, policy: Policy, role?: Identity["role"]): RequestHandler {
+  const cookieName = policy.secure ? "__Host-kurasa_session" : "kurasa_session";
+  return async (request, response, next) => {
+      const token = readToken(request, cookieName);
+      const user = token ? await service.authenticate(token) : undefined;
+      if (!user) {
+        failure(response, 401, "AUTH_REQUIRED", "Sign in to continue");
+        return;
+      }
+      if (role && user.role !== role) {
+        failure(response, 403, "FORBIDDEN", "Access denied");
+        return;
+      }
+      response.locals.user = user;
+      next();
+    };
+  }

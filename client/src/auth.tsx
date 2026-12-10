@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link, Route, Routes, useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { SellerCatalogue } from "./seller";
 
 const identity = z.object({
   name: z.string(), phone: z.string(), role: z.enum(["CLIENT", "SERVER"]),
@@ -74,6 +75,7 @@ function Account() {
       await request("logout", {});
       await cache.cancelQueries({ queryKey: ["account"] });
       cache.removeQueries({ queryKey: ["account"] });
+      cache.removeQueries({ queryKey: ["seller"] });
       navigate("/login");
     } catch {
       setError("Could not sign out. Try again.");
@@ -88,7 +90,7 @@ function Account() {
       <h2 className="text-2xl font-semibold">{account.data.name}</h2>
       <p>{account.data.phone} · {account.data.phoneVerifiedAt ? "Verified" : "Unverified"}</p>
       {account.data.email && <p>{account.data.email}</p>}
-      {account.data.role === "SERVER" && <p>Seller account</p>}
+      {account.data.role === "SERVER" && <p><Link className="underline" to="/seller">Manage books</Link></p>}
       {error && <p role="alert">{error}</p>}
       <button className="mt-4 rounded border px-4 py-2" disabled={signingOut} onClick={() => void signOut()}>Sign out</button>
     </section>
@@ -108,6 +110,7 @@ export function AccountRoutes() {
         <Route path="/register" element={<AccountForm key="register" create />} />
         <Route path="/login" element={<AccountForm key="login" create={false} />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/seller" element={<SellerCatalogue />} />
       </Routes>
     </>
   );

@@ -1,4 +1,6 @@
 import { hashPassword, newToken } from "./auth/identity.js";
+import { createBookRouter } from "./books/routes.js";
+import { createBookStorage } from "./books/storage.js";
 import { createAuthRouter } from "./auth/routes.js";
 import { createAuthService } from "./auth/service.js";
 import { createApp } from "./app.js";
@@ -7,11 +9,17 @@ import { createDatabase } from "./db/index.js";
 
 const config = readConfig(process.env);
 const database = config.DATABASE_URL ? createDatabase(config.DATABASE_URL) : undefined;
-const auth = database ? createAuthRouter(createAuthService(database.db, await hashPassword(newToken())), {
+const service = database ? createAuthService(database.db, await hashPassword(newToken())) : undefined;
+const policy = {
   secure: config.NODE_ENV === "production",
   origins: config.APP_ORIGIN ? [config.APP_ORIGIN] : ["http://127.0.0.1:5173", `http://127.0.0.1:${config.PORT}`],
-}) : undefined;
-const server = createApp(database?.check, config.CLIENT_DIST_DIR, auth).listen(config.PORT, config.HOST, () => {
+};
+const auth = service ? createAuthRouter(service, policy) : undefined;
+const storage = config.SUPABASE_URL && config.SUPABASE_STORAGE_SECRET
+  ? createBookStorage(config.SUPABASE_URL, config.SUPABASE_STORAGE_SECRET, config.SUPABASE_FULL_BUCKET, config.SUPABASE_ASSETS_BUCKET)
+  : undefined;
+const seller = database && service ? createBookRouter(database.db, service, policy, storage) : undefined;
+const server = createApp(database?.check, config.CLIENT_DIST_DIR, auth, seller).listen(config.PORT, config.HOST, () => {
   console.info(JSON.stringify({ event: "server_started", port: config.PORT }));
 });
 

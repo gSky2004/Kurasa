@@ -3,7 +3,7 @@ import express, { type ErrorRequestHandler, type Router } from "express";
 
 type CheckDatabase = () => Promise<void>;
 
-export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string, auth?: Router) {
+export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string, auth?: Router, seller?: Router) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -32,6 +32,7 @@ export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string,
   });
 
   if (auth) app.use("/api/v1/auth", auth);
+  if (seller) app.use("/api/v1/seller", seller);
 
   if (clientDistDir) {
     const serveClient = express.static(resolve(clientDistDir), { redirect: false });
@@ -55,7 +56,7 @@ export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string,
       return;
     }
     const status = (_error as { status?: number }).status;
-    if (status === 400 || status === 413) {
+    if (status === 400 || status === 413 || status === 415) {
       response.status(status).json({ error: { code: "INVALID_BODY", message: "Invalid request body" } });
       return;
     }

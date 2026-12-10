@@ -27,3 +27,7 @@ Core identity flow implemented and verified on the phase-2-authentication branch
 - Local workstation migration and production HTTPS deployment remain UNTESTED. The cookie setting for HTTPS was tested by the API suite.
 
 Phase 3 is book management and storage. Recovery remains open for a verified delivery integration.
+
+## Phase 3 — Book management and storage
+
+Implementation is in review on phase-3-book-management. Migration and tests are pending. Live Supabase storage requires development credentials.
