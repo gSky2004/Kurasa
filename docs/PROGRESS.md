@@ -2,7 +2,7 @@
 
 ## Phase 1 — Foundation
 
-Implemented and verified on the phase-1-foundation branch. Awaiting owner review. Phase 2 has not started.
+Implemented and verified on the phase-1-foundation branch. Awaiting owner review. Phase 2 is under implementation.
 
 ### Review follow-up
 
@@ -15,3 +15,7 @@ Implemented and verified on the phase-1-foundation branch. Awaiting owner review
 [Verified CI run](https://github.com/gSky2004/Kurasa/actions/runs/48567724466) on commit 8af66a6.
 
 The owner's specific Windows workspace and local database, physical Android hardware, and production hosting remain UNTESTED. The next phase is authentication and authorization, beginning with the identity schema review.
+
+## Phase 2 — Authentication
+
+Identity implementation is on the phase-2-authentication branch. Migration, API, and browser verification are pending. Verified account recovery requires a delivery channel and credentials.

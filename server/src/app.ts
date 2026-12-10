@@ -1,9 +1,9 @@
 import { resolve } from "node:path";
-import express, { type ErrorRequestHandler } from "express";
+import express, { type ErrorRequestHandler, type Router } from "express";
 
 type CheckDatabase = () => Promise<void>;
 
-export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string) {
+export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string, auth?: Router) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -31,6 +31,8 @@ export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string)
     }
   });
 
+  if (auth) app.use("/api/v1/auth", auth);
+
   if (clientDistDir) {
     const serveClient = express.static(resolve(clientDistDir), { redirect: false });
     app.use((request, response, next) => {
@@ -50,6 +52,11 @@ export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string)
     console.error(JSON.stringify({ event: "request_failed" }));
     if (response.headersSent) {
       next(_error);
+      return;
+    }
+    const status = (_error as { status?: number }).status;
+    if (status === 400 || status === 413) {
+      response.status(status).json({ error: { code: "INVALID_BODY", message: "Invalid request body" } });
       return;
     }
     response.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Unexpected error" } });

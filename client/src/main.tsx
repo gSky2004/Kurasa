@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { HashRouter } from "react-router";
+import { AccountRoutes } from "./auth";
 import "./styles.css";
 
 type ConnectionStatus = "checking" | "ready" | "unavailable";
@@ -54,10 +57,15 @@ function App() {
           </button>
         )}
       </section>
+      <AccountRoutes />
     </main>
   );
 }
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing application root");
-createRoot(root).render(<App />);
+createRoot(root).render(
+  <QueryClientProvider client={new QueryClient()}>
+    <HashRouter><App /></HashRouter>
+  </QueryClientProvider>,
+);
