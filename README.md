@@ -17,6 +17,10 @@ npm start --workspace server
 
 In a second terminal, run `npm run dev --workspace client` and open http://127.0.0.1:5173. The page reports readiness based on a real database query. The backend starts without DATABASE_URL, but readiness returns HTTP 503 in that case.
 
+## Serve the built frontend and API together
+
+After `npm run build`, set `CLIENT_DIST_DIR=../client/dist` in `server/.env` and run `npm start --workspace server`. Open http://127.0.0.1:3000. Express serves the built files and the API from the same origin. A deployment using separate hosts must forward /api to Express at the public frontend origin, or adopt a separately reviewed cross-origin configuration.
+
 ## Checks
 
 ```powershell

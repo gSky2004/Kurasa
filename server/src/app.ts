@@ -1,8 +1,9 @@
+import { resolve } from "node:path";
 import express, { type ErrorRequestHandler } from "express";
 
 type CheckDatabase = () => Promise<void>;
 
-export function createApp(checkDatabase?: CheckDatabase) {
+export function createApp(checkDatabase?: CheckDatabase, clientDistDir?: string) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -29,6 +30,17 @@ export function createApp(checkDatabase?: CheckDatabase) {
       response.status(503).json({ error: { code: "NOT_READY", message: "Service unavailable" } });
     }
   });
+
+  if (clientDistDir) {
+    const serveClient = express.static(resolve(clientDistDir), { redirect: false });
+    app.use((request, response, next) => {
+      if (request.path === "/api" || request.path.startsWith("/api/")) {
+        next();
+        return;
+      }
+      serveClient(request, response, next);
+    });
+  }
 
   app.use((_request, response) => {
     response.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found" } });

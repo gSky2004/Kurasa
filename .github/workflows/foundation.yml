@@ -41,3 +41,28 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+  foundation-windows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    env:
+      DATABASE_URL: postgresql://postgres:root@127.0.0.1:5432/kurasa_test
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - name: Start the runner's PostgreSQL service
+        shell: pwsh
+        run: |
+          Set-Service postgresql-x64-17 -StartupType Manual
+          Start-Service postgresql-x64-17
+          $env:PGPASSWORD = 'root'
+          & (Join-Path $env:PGBIN 'createdb.exe') --host 127.0.0.1 --username postgres kurasa_test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install chromium
+      - run: npm run test:e2e

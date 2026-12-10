@@ -4,7 +4,7 @@ import { createDatabase } from "./db/index.js";
 
 const config = readConfig(process.env);
 const database = config.DATABASE_URL ? createDatabase(config.DATABASE_URL) : undefined;
-const server = createApp(database?.check).listen(config.PORT, config.HOST, () => {
+const server = createApp(database?.check, config.CLIENT_DIST_DIR).listen(config.PORT, config.HOST, () => {
   console.info(JSON.stringify({ event: "server_started", port: config.PORT }));
 });
 

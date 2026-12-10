@@ -10,22 +10,29 @@ function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5_000)]);
+    let active = true;
+    const timeout = window.setTimeout(() => controller.abort(), 5_000);
 
     async function checkReadiness() {
       try {
-        const response = await fetch("/api/v1/health/ready", { signal });
+        const response = await fetch("/api/v1/health/ready", { signal: controller.signal });
         const payload = response.ok ? await response.json() : null;
-        if (!controller.signal.aborted) {
+        if (active) {
           setStatus(payload?.data?.status === "ready" ? "ready" : "unavailable");
         }
       } catch {
-        if (!controller.signal.aborted) setStatus("unavailable");
+        if (active) setStatus("unavailable");
+      } finally {
+        window.clearTimeout(timeout);
       }
     }
 
     void checkReadiness();
-    return () => controller.abort();
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, [attempt]);
 
   return (
