@@ -16,6 +16,14 @@ Implemented and verified on the phase-1-foundation branch. Awaiting owner review
 
 The owner's specific Windows workspace and local database, physical Android hardware, and production hosting remain UNTESTED. The next phase is authentication and authorization, beginning with the identity schema review.
 
-## Phase 2 — Authentication
+## Phase 2 — Authentication and Authorization
 
-Identity implementation is on the phase-2-authentication branch. Migration, API, and browser verification are pending. Verified account recovery requires a delivery channel and credentials.
+Core identity flow implemented and verified on the phase-2-authentication branch. Awaiting review. Verified account recovery is blocked pending a verified email or SMS delivery channel and credentials.
+
+- CLIENT registration, Tanzanian phone normalization, Argon2id login, seven-day digest-backed sessions, logout, and backend role checks.
+- Seller provisioning CLI creates SERVER accounts without exposing a public registration route. Registration leaves contact verification timestamps null.
+- The first versioned migration adds users and sessions with a unique normalized phone, unique session digest, role enum, and indexed foreign key and expiry.
+- [Linux and Windows CI](https://github.com/gSky2004/Kurasa/actions/runs/48569323650) installed the committed lockfile, applied the migration twice on disposable PostgreSQL 17, built both packages, exercised the seller provisioning command, and passed seven API and six Chromium tests per OS. npm audit reported zero vulnerabilities in the Linux audit job.
+- Local workstation migration and production HTTPS deployment remain UNTESTED. The cookie setting for HTTPS was tested by the API suite.
+
+Phase 3 is book management and storage. Recovery remains open for a verified delivery integration.
