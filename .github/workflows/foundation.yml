@@ -1,0 +1,40 @@
+name: Foundation checks
+on:
+  push:
+    branches: [phase-1-foundation, main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: kurasa_test
+          POSTGRES_USER: kurasa_test
+          POSTGRES_PASSWORD: kurasa_test
+        options: >-
+          --health-cmd "pg_isready -U kurasa_test -d kurasa_test"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+        ports:
+          - 5432:5432
+    env:
+      DATABASE_URL: postgresql://kurasa_test:kurasa_test@127.0.0.1:5432/kurasa_test
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
