@@ -15,5 +15,10 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
   }
 }

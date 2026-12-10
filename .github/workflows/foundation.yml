@@ -33,10 +33,13 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
+      - run: npm install --package-lock-only
       - run: npm ci
       - run: npm audit --omit=dev
-      - name: Report development dependency advisories
-        run: npm audit || true
+      - run: npm audit
+      - name: Capture generated lockfile
+        run: base64 -w 4096 package-lock.json | sed 's/^/KURASA_LOCK /'
+      - run: npm run db:generate --workspace server
       - run: npm run build
       - run: npm test
       - run: npx playwright install --with-deps chromium
@@ -61,6 +64,7 @@ jobs:
           $env:PGPASSWORD = 'root'
           & (Join-Path $env:PGBIN 'createdb.exe') --host 127.0.0.1 --username postgres kurasa_test
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: npm install --package-lock-only
       - run: npm ci
       - run: npm run build
       - run: npm test
