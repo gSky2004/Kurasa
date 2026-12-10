@@ -30,7 +30,7 @@ function AccountForm({ create }: { create: boolean }) {
     try {
       if (create) {
         await request("register", { name, phone, password, ...(email ? { email } : {}) });
-        navigate("/login", { state: { registered: true } });
+        navigate("/login");
       } else {
         const user = await request("login", { phone, password });
         cache.setQueryData(["account"], user);

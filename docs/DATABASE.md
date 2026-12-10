@@ -7,3 +7,5 @@ Use UUID keys, foreign keys, TIMESTAMPTZ and versioned SQL. Store whole-TZS amou
 ## Identity design
 
 A user has zero or more sessions. Each session belongs to one user through a foreign key with cascading deletion. Normalized E.164 phone numbers and session token digests are unique. UUIDs identify both records. Session expiry and creation dates use TIMESTAMPTZ. Verification timestamps start null. Password reset token storage is deferred until a verified delivery channel is configured and tested.
+
+The first generated SQL migration is [0000_many_stranger.sql](../server/drizzle/0000_many_stranger.sql). It creates the two-value role enum, the users and sessions tables, and indexes for user session lookup and expiry. Drizzle's migration journal prevents applying the same migration twice.

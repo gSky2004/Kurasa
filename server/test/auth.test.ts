@@ -55,5 +55,12 @@ describe.skipIf(!process.env.DATABASE_URL)("account and session integration", ()
     await post("/login", { phone: serverPhone, password }).expect(200);
     const seller = await agent.get(root + "/server").expect(200);
     expect(seller.body.data.role).toBe("SERVER");
+    const secureApp = createApp(database.check, undefined, createAuthRouter(
+      createAuthService(database.db, await hashPassword(newToken())),
+      { origins: ["https://books.example"], secure: true },
+    ));
+    const secureLogin = await request(secureApp).post(root + "/login")
+      .set("Origin", "https://books.example").send({ phone: serverPhone, password }).expect(200);
+    expect(secureLogin.headers["set-cookie"][0]).toMatch(/^__Host-kurasa_session=.*;.*HttpOnly; Secure; SameSite=Lax/);
   }, 20_000);
 });
