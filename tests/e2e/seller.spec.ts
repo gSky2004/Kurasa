@@ -13,7 +13,7 @@ test("a seller signs in and creates a category and a book", async ({ page }, inf
   await expect(page.getByText("Category saved.")).toBeVisible();
   await page.getByRole("textbox", { name: "Title" }).fill(title);
   await page.getByLabel("Description").fill("A seller's test draft.");
-  await page.getByRole("checkbox", { name: info.project.name }).check();
+  await page.getByRole("checkbox", { name: info.project.name, exact: true }).check();
   await page.getByRole("button", { name: "Create book" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });
