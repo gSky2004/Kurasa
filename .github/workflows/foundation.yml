@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   foundation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
       postgres:
@@ -48,7 +48,7 @@ jobs:
           KURASA_SERVER_PASSWORD: disposable test fixture only
         run: npm run auth:provision --workspace server
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - run: npm run test:e2e
   foundation-windows:
     runs-on: windows-2025
