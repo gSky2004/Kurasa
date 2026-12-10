@@ -33,13 +33,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - name: Capture generated lockfile
-        if: ${{ hashFiles('package-lock.json') != '' }}
-        run: |
-          if ! git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
-            base64 -w 4096 package-lock.json | sed 's/^/KURASA_LOCK /'
-          fi
+      - run: npm ci
+      - run: npm audit --omit=dev
+      - name: Report development dependency advisories
+        run: npm audit || true
       - run: npm run build
       - run: npm test
       - run: npx playwright install --with-deps chromium
