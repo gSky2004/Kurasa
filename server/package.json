@@ -1,5 +1,11 @@
 {
   "name": "kurasa-server",
   "version": "0.1.0",
-  "private": true
+  "private": true,
+  "scripts": {
+    "build": "tsc --project tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
 }
