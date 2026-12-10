@@ -97,7 +97,7 @@ function Home() {
       {books.isPending && <p role="status">{t("loading")}</p>}
       {books.isError && <LoadError retry={() => void books.refetch()} />}
       {books.data && (books.data.data.length ? <BookList rows={books.data.data.slice(0, 8)} /> : <p>{t("emptyStore")}</p>)}
-      {(author?.authorName || biography || author?.whatsapp) && <section className="mt-10 border-t border-stone-300 pt-6">
+      {author && (author.authorName || biography || author.whatsapp) && <section className="mt-10 border-t border-stone-300 pt-6">
         {(author.authorName || biography) && <h2 className="font-serif text-2xl">{t("author")}</h2>}
         {author.authorName && <p className="mt-2 font-semibold">{author.authorName}</p>}
         {biography && <p className="mt-2 max-w-2xl whitespace-pre-line">{biography}</p>}

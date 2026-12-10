@@ -10,6 +10,7 @@ const en = {
   empty: "No books match your search.", emptyStore: "No books have been published yet.",
   previous: "Previous", next: "Next", page: "Page {{page}}", back: "Back to catalogue",
   share: "Share on WhatsApp", read: "Read free sample", sample: "Free sample",
+  sampleText: "Read page text", sampleDownload: "Download free sample",
   readerPage: "Page {{page}} of {{total}}", pageImage: "Sample page {{page}}",
   sampleError: "The sample could not be opened.", missing: "This book is unavailable.",
 };
@@ -22,6 +23,7 @@ const sw: typeof en = {
   empty: "Hakuna vitabu vinavyolingana na utafutaji wako.", emptyStore: "Hakuna vitabu vilivyochapishwa bado.",
   previous: "Iliyotangulia", next: "Inayofuata", page: "Ukurasa wa {{page}}", back: "Rudi kwenye orodha ya vitabu",
   share: "Shiriki kupitia WhatsApp", read: "Soma sampuli ya bure", sample: "Sampuli ya bure",
+  sampleText: "Soma maandishi ya ukurasa", sampleDownload: "Pakua sampuli ya bure",
   readerPage: "Ukurasa wa {{page}} kati ya {{total}}", pageImage: "Ukurasa wa sampuli {{page}}",
   sampleError: "Sampuli haikuweza kufunguliwa.", missing: "Kitabu hiki hakipatikani.",
 };

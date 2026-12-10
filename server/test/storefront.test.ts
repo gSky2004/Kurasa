@@ -24,6 +24,7 @@ describe.skipIf(!process.env.DATABASE_URL)("public storefront integration", () =
       { title: "100% Coast", description: "Books about journeys.", priceTzs: 9007199254740993n, status: "PUBLISHED", coverKey: "covers/public-test.jpg" },
       { title: "100X Coast", description: "Draft.", priceTzs: 0n, coverKey: "covers/draft-test.jpg" },
       { title: "Retired Coast", description: "Archive.", priceTzs: 0n, status: "ARCHIVED" },
+      { title: "100X Coast live", description: "Wildcard control.", priceTzs: 0n, status: "PUBLISHED" },
     ]).returning();
     await db.insert(bookCategories).values([{ bookId: live.id, categoryId: tag.id }, { bookId: draft.id, categoryId: draftTag.id }]);
     await db.insert(bookVersions).values([
@@ -33,6 +34,8 @@ describe.skipIf(!process.env.DATABASE_URL)("public storefront integration", () =
     await request(app).get(root + "/").expect(200, { data: { name: "Kurasa", authorName: "Test Author" } });
     const list = await request(app).get(root + "/books").query({ q: "100%", category: tag.slug }).expect(200);
     expect(list.body.data).toEqual([expect.objectContaining({ id: live.id, priceTzs: "9007199254740993" })]);
+    const literal = await request(app).get(root + "/books").query({ q: "100%" }).expect(200);
+    expect(literal.body.data).toEqual([expect.objectContaining({ id: live.id })]);
     expect((await request(app).get(root + "/books").query({ q: "Retired Coast" })).body.data).toEqual([]);
     expect((await request(app).get(root + "/categories")).body.data.map((row: { slug: string }) => row.slug)).not.toContain(draftTag.slug);
     expect((await request(app).get(root + "/books/" + live.id)).body.data.samplePages).toBe(2);
