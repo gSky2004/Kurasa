@@ -30,9 +30,9 @@ test("a reader filters the published catalogue, changes language and reads a sam
   await page.getByRole("combobox", { name: "Category" }).selectOption(slug);
   await page.getByRole("searchbox", { name: "Search books" }).fill("sunrise");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.getByText(title, { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   await expect(page.getByText("Hidden Sunrise " + slug, { exact: true })).toHaveCount(0);
-  await page.getByText(title, { exact: true }).click();
+  await page.getByRole("heading", { name: title, exact: true }).click();
   await expect(page.getByRole("link", { name: "Share on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me/);
   await page.getByRole("combobox", { name: "Language" }).selectOption("sw");
   await expect(page.locator("html")).toHaveAttribute("lang", "sw");
